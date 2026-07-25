@@ -99,6 +99,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = () => {
     localStorage.removeItem('token')
+    try {
+      const keys = Object.keys(localStorage)
+      for (const key of keys) {
+        if (key === 'stayEasyDraft' || key.startsWith('stayEasyDraft_')) {
+          localStorage.removeItem(key)
+        }
+      }
+    } catch {}
     setToken(null)
     setUser(null)
   }

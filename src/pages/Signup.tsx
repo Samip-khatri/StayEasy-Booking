@@ -63,7 +63,7 @@ export default function Signup() {
     if (!PASSWORD_RE.test(password)) { setError('Password must be 8+ characters with a number and a special character.'); return }
     setLoading(true)
     try {
-      await api.post('/auth/users/register', {
+      await api.post('/api/v1/auth/users/register', {
         full_name: fullName,
         email,
         phone,
@@ -82,7 +82,7 @@ export default function Signup() {
     setError('')
     setOtpLoading(true)
     try {
-      await api.post('/auth/users/verify-otp', { email, otp })
+      await api.post('/api/v1/auth/users/verify-otp', { email, otp })
       setVerified(true)
       toast.success('Account verified successfully!')
     } catch (err) {
@@ -96,7 +96,7 @@ export default function Signup() {
     setError('')
     setResendLoading(true)
     try {
-      await api.post('/auth/users/resend-otp', { email })
+      await api.post('/api/v1/auth/users/resend-otp', { email })
       toast.success('Verification code resent to your email')
       setResendTimer(30)
     } catch {

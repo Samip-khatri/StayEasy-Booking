@@ -3,9 +3,10 @@ import logo1 from '../../assets/logo1.png'
 
 interface PortalHeaderProps {
   stepText?: string
+  draftSavedAt?: number | null
 }
 
-export default function PortalHeader({ stepText }: PortalHeaderProps) {
+export default function PortalHeader({ stepText, draftSavedAt }: PortalHeaderProps) {
   return (
     <header className="portal-header">
       <div className="portal-header-left">
@@ -19,6 +20,9 @@ export default function PortalHeader({ stepText }: PortalHeaderProps) {
 
       {stepText && (
         <span className="portal-header-step">{stepText}</span>
+      )}
+      {draftSavedAt && (
+        <span className="portal-header-draft-saved" key={draftSavedAt}>Draft saved ✓</span>
       )}
       {stepText && <div />}
     </header>

@@ -1,5 +1,7 @@
-﻿import { CheckCircle, Edit, Rocket, Save, LifeBuoy, MapPin, Camera, Tag, Star } from 'lucide-react'
+﻿import { useNavigate } from 'react-router-dom'
+import { CheckCircle, Edit, Rocket, LifeBuoy, MapPin, Camera, Tag, Star } from 'lucide-react'
 import { Room } from './Step4RoomSetup'
+import type { AmenityOption } from '../../types/pms'
 
 interface Offer {
   id: string
@@ -31,24 +33,35 @@ interface Step6Props {
     mapLink: string
   }
   photos: File[]
-  amenities: string[]
+  availableAmenities: AmenityOption[]
+  systemAmenityIds: string[]
+  customAmenities: Array<{ name: string; icon: string }>
   rooms: Room[]
   offers: Offer[]
   starRating: number
   onGoToStep: (step: number) => void
-  onPublish: () => void
+  onPublish?: () => void
 }
 
 const stepOrder = ['type', 'property', 'location', 'photos', 'rooms', 'pricing', 'review']
 
 export default function Step6Review({
-  property, location, photos, amenities, rooms, offers, starRating,
+  property, location, photos, availableAmenities, systemAmenityIds, customAmenities, rooms, offers, starRating,
   onGoToStep, onPublish,
 }: Step6Props) {
+  const navigate = useNavigate()
   const fullAddress = [location.street, location.city, location.state, location.country, location.zip]
     .filter(Boolean).join(', ')
 
   const enabledOffers = offers.filter(o => o.enabled)
+
+  const systemAmenityNames = systemAmenityIds
+    .map(id => availableAmenities.find(a => String(a.id) === id)?.name)
+    .filter((name): name is string => !!name)
+  const allAmenityNames = [
+    ...systemAmenityNames,
+    ...customAmenities.map(c => c.name),
+  ]
 
   const checklist = [
     { label: 'Core Identity Verified', done: true },
@@ -62,7 +75,7 @@ export default function Step6Review({
      (property.description ? 15 : 0) +
      (photos.length > 0 ? 20 : 0) +
      (location.street ? 15 : 0) +
-     (amenities.length > 0 ? 10 : 0) +
+     (allAmenityNames.length > 0 ? 10 : 0) +
      (rooms.length > 0 ? 15 : 0) +
      (enabledOffers.length > 0 ? 10 : 0))
   ))
@@ -163,11 +176,11 @@ export default function Step6Review({
             <span className="review-field-label">AMENITIES</span>
           </div>
           <div className="review-amenities-tags">
-            {amenities.slice(0, 8).map(a => (
+            {allAmenityNames.slice(0, 8).map(a => (
               <span key={a} className="review-amenity-tag">{a}</span>
             ))}
-            {amenities.length > 8 && (
-              <span className="review-amenity-more">+{amenities.length - 8} more</span>
+            {allAmenityNames.length > 8 && (
+              <span className="review-amenity-more">+{allAmenityNames.length - 8} more</span>
             )}
           </div>
         </div>
@@ -218,11 +231,8 @@ export default function Step6Review({
           <p className="review-publish-desc">
             Your property listing is complete. Once you launch, it will be visible on the public portal and ready to accept bookings.
           </p>
-          <button className="btn-launch" onClick={onPublish}>
+          <button className="btn-launch" onClick={() => { onPublish?.(); navigate('/host/my-properties') }}>
             <Rocket size={16} /> Launch Property
-          </button>
-          <button className="btn-save-draft" onClick={onPublish}>
-            <Save size={16} /> Save as Draft
           </button>
         </div>
 
