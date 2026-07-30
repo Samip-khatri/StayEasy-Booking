@@ -49,26 +49,25 @@ export default function Signup() {
     return () => clearInterval(id)
   }, [resendTimer])
 
+  const authPrefix = isHost ? '/auth/users' : '/auth/guests'
+
   const handleSignup = async () => {
     setError('')
 
-    if (!isHost) {
-      setError('Coming soon')
-      return
-    }
-
     if (!fullName.trim()) { setError('Full name is required.'); return }
-    if (!phone.trim()) { setError('Phone number is required.'); return }
+    if (isHost && !phone.trim()) { setError('Phone number is required.'); return }
     if (!EMAIL_RE.test(email)) { setError('Please enter a valid email address.'); return }
     if (!PASSWORD_RE.test(password)) { setError('Password must be 8+ characters with a number and a special character.'); return }
     setLoading(true)
     try {
-      await api.post('/api/v1/auth/users/register', {
+      const body: Record<string, string> = {
         full_name: fullName,
         email,
-        phone,
         password,
-      })
+      }
+      if (isHost) body.phone = phone
+      await api.post(`${authPrefix}/register`, body)
+      localStorage.setItem('role', isHost ? 'host' : 'guest')
       toast.success('Verification code sent to your email')
       setShowOtpStep(true)
     } catch (err) {
@@ -82,7 +81,7 @@ export default function Signup() {
     setError('')
     setOtpLoading(true)
     try {
-      await api.post('/api/v1/auth/users/verify-otp', { email, otp })
+      await api.post(`${authPrefix}/verify-otp`, { email, otp })
       setVerified(true)
       toast.success('Account verified successfully!')
     } catch (err) {
@@ -96,7 +95,7 @@ export default function Signup() {
     setError('')
     setResendLoading(true)
     try {
-      await api.post('/api/v1/auth/users/resend-otp', { email })
+      await api.post(`${authPrefix}/resend-otp`, { email })
       toast.success('Verification code resent to your email')
       setResendTimer(30)
     } catch {

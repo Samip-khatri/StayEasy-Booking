@@ -7,9 +7,9 @@ interface AuthContextValue {
   user: User | null
   token: string | null
   loading: boolean
-  login: (token: string) => Promise<void>
+  login: (token: string, role?: 'host' | 'guest') => Promise<void>
   credentialLogin: (email: string, password: string) => Promise<{ success: boolean; error?: string }>
-  signup: (fullName: string, email: string, password: string) => Promise<{ success: boolean; error?: string }>
+  signup: (fullName: string, email: string, password: string, role?: 'host' | 'guest') => Promise<{ success: boolean; error?: string }>
   logout: () => void
 }
 
@@ -32,12 +32,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null>(localStorage.getItem('token'))
   const [loading, setLoading] = useState(true)
 
+  const getRole = (): 'host' | 'guest' => (localStorage.getItem('role') as 'host' | 'guest') || 'guest'
+
   const fetchUser = async () => {
+    const role = getRole()
+    const mePath = role === 'host' ? '/auth/users/me' : '/auth/guests/me'
     try {
-      const { data } = await api.get<User>('/api/v1/auth/users/me')
+      const { data } = await api.get<User>(mePath)
       setUser(mapUser(data))
     } catch {
       localStorage.removeItem('token')
+      localStorage.removeItem('role')
       setToken(null)
       setUser(null)
     }
@@ -51,8 +56,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [token])
 
-  const login = async (newToken: string) => {
+  const login = async (newToken: string, role?: 'host' | 'guest') => {
     localStorage.setItem('token', newToken)
+    if (role) localStorage.setItem('role', role)
     setToken(newToken)
     await fetchUser()
   }
@@ -62,7 +68,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const form = new FormData()
       form.append('username', email)
       form.append('password', password)
-      const res = await api.post('/api/v1/auth/users/login', form, {
+      const res = await api.post('/auth/login', form, {
         headers: { 'Content-Type': 'multipart/form-data' },
       })
       await login(res.data.access_token)
@@ -78,9 +84,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  const signup = async (fullName: string, email: string, password: string): Promise<{ success: boolean; error?: string }> => {
+  const signup = async (fullName: string, email: string, password: string, role?: 'host' | 'guest'): Promise<{ success: boolean; error?: string }> => {
+    const registerPath = role === 'host' ? '/auth/users/register' : '/auth/guests/register'
     try {
-      await api.post('/api/v1/auth/users/register', {
+      await api.post(registerPath, {
         full_name: fullName,
         email,
         password,
@@ -99,6 +106,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = () => {
     localStorage.removeItem('token')
+    localStorage.removeItem('role')
     try {
       const keys = Object.keys(localStorage)
       for (const key of keys) {

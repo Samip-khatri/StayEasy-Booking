@@ -1,4 +1,4 @@
-import { Building2, TreePalm, UtensilsCrossed, BedDouble, LayoutGrid, Plus } from 'lucide-react'
+import { Building2, TreePalm, UtensilsCrossed, BedDouble, Plus } from 'lucide-react'
 
 const PROPERTY_TYPES = [
   { id: 'HOTEL', label: 'Hotel', icon: Building2 },

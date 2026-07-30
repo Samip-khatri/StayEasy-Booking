@@ -28,7 +28,6 @@ import {
   getRoomTypes,
   getBedTypes,
   createSpecialOffers,
-  updatePropertyActivation,
   getAmenities as fetchAmenitiesApi,
   getTenant,
   createTenant,
@@ -43,7 +42,6 @@ import type {
   BrandVisualPayload,
   RoomBase,
   SpecialOfferPayload,
-  TenantResponse,
 } from '../types/pms'
 import '../styles/portal.css'
 
@@ -285,7 +283,7 @@ export default function HostPortalPageNew() {
       location: 'Location Details',
       photos: 'Photos & Amenities',
       localization: 'Property Localization',
-      domain: 'Domain & Portal Settings',
+
       branding: 'Branding & Visuals',
       rooms: 'Room Setup',
       pricing: 'Pricing & Offers',
@@ -312,11 +310,10 @@ export default function HostPortalPageNew() {
           return true
 
         case 'property': {
-          let tenant: TenantResponse
           try {
-            tenant = await getTenant()
+            await getTenant()
           } catch {
-            tenant = await createTenant(propertyData.name || 'My Property')
+            await createTenant(propertyData.name || 'My Property')
           }
           const payload: GeneralInfoPayload = {
             name: propertyData.name,

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { ArrowLeft, Mail, Phone, CalendarDays, BedDouble, CreditCard, Clock } from 'lucide-react'
+import { ArrowLeft, Mail, CalendarDays, BedDouble, Clock } from 'lucide-react'
 import Sidebar from '../components/dashboard/Sidebar'
 import DashboardHeader from '../components/dashboard/DashboardHeader'
 import { allBookings, statusColors, type Booking } from '../components/bookings/BookingTable'

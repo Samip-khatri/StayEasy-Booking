@@ -41,12 +41,6 @@ export default function Login() {
     setError('')
     setLoginClicked(true)
 
-    if (!isHost) {
-      setError('Coming soon')
-      setLoginClicked(false)
-      return
-    }
-
     if (!email.trim()) { setError('Email is required.'); setLoginClicked(false); return }
     if (!password.trim()) { setError('Password is required.'); setLoginClicked(false); return }
     if (!EMAIL_RE.test(email)) { setError('Please enter a valid email address.'); setLoginClicked(false); return }
@@ -57,20 +51,24 @@ export default function Login() {
       params.append('grant_type', 'password')
       params.append('username', email)
       params.append('password', password)
-      const res = await api.post('/api/v1/auth/users/login', params, {
+      const res = await api.post('/auth/login', params, {
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       })
-      localStorage.setItem('token', res.data.access_token)
-      await authLogin(res.data.access_token)
-      try {
-        const properties = await pmsApi.getAllProperties()
-        if (Array.isArray(properties) && properties.length > 0) {
-          setTimeout(() => navigate('/host/my-properties'), 1500)
-        } else {
+      const role = isHost ? 'host' : 'guest'
+      await authLogin(res.data.access_token, role)
+      if (isHost) {
+        try {
+          const properties = await pmsApi.getAllProperties()
+          if (Array.isArray(properties) && properties.length > 0) {
+            setTimeout(() => navigate('/'), 1500)
+          } else {
+            setTimeout(() => navigate('/host/portal'), 1500)
+          }
+        } catch {
           setTimeout(() => navigate('/host/portal'), 1500)
         }
-      } catch {
-        setTimeout(() => navigate('/host/portal'), 1500)
+      } else {
+        setTimeout(() => navigate('/'), 1500)
       }
     } catch (err) {
       setError(extractError(err))

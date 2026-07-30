@@ -4,7 +4,7 @@ import Sidebar from '../components/dashboard/Sidebar'
 import DashboardHeader from '../components/dashboard/DashboardHeader'
 import StatCard from '../components/dashboard/StatCard'
 import {
-  Users, UserPlus, Star, Heart, Gem, Search, Filter, Plus,
+  Users, UserPlus, Star, Heart, Gem, Search, Plus,
   Eye, MoreHorizontal, ChevronLeft, ChevronRight, X,
 } from 'lucide-react'
 

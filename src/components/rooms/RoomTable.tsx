@@ -293,7 +293,7 @@ export default function RoomTable({ searchQuery, roomType, status, floor, onEdit
                   onMouseEnter={(e) => e.currentTarget.style.background = 'var(--muted)'}
                   onMouseLeave={(e) => e.currentTarget.style.background = 'none'}
                 >
-                  <item.icon size={14} />
+                  {item.icon && <item.icon size={14} />}
                   {item.label}
                 </button>
               )

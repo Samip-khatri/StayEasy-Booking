@@ -14,7 +14,7 @@ export default function RoomsPage() {
   const [roomType, setRoomType] = useState('All Types')
   const [status, setStatus] = useState('All Status')
   const [floor, setFloor] = useState('All Floors')
-  const [rooms, setRooms] = useState<Room[]>(allRooms)
+  const [, setRooms] = useState<Room[]>(allRooms)
   const [showModal, setShowModal] = useState(false)
   const [editingRoom, setEditingRoom] = useState<Room | null>(null)
   const [form, setForm] = useState(emptyForm)

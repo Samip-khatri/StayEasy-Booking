@@ -1,5 +1,5 @@
 ﻿import { useState } from 'react'
-import { Upload, Plus, Search, Star, X } from 'lucide-react'
+import { Upload, Search, Star, X } from 'lucide-react'
 import type { AmenityOption } from '../../types/pms'
 
 interface CustomAmenity {

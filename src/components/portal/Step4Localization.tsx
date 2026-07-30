@@ -1,4 +1,4 @@
-import { Globe, Clock, MapPin, Lock } from 'lucide-react'
+import { Clock, MapPin, Lock } from 'lucide-react'
 
 export interface LocalizationData {
   currency: string
